@@ -124,6 +124,8 @@ button:disabled{opacity:.65;cursor:wait}
         <option value="Lease">Lease</option>
       </select>
 
+      <div hidden><label for="website">Leave this empty</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+
       <button id="submitButton" type="submit">Continue to Property</button>
       <div class="message" id="formMessage" aria-live="polite"></div>
       <div class="privacy">
@@ -134,12 +136,8 @@ button:disabled{opacity:.65;cursor:wait}
 </div>
 
 <script>
-/*
-  Replace the placeholder below with your deployed Google Apps Script Web App URL.
-  Example:
-  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/ABC123.../exec';
-*/
-const GOOGLE_SCRIPT_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+// Google Apps Script web app that saves leads, ending in /exec
+const LEADS_URL = 'https://script.google.com/macros/s/AKfycbx8dkUNLseUGKqFYPkiuqvfCo9m1ZOJkAol3tBk2x5K4B07snUmK3PjDMoHhY0UTv5p/exec';
 
 const gate = document.getElementById('leadGate');
 const form = document.getElementById('leadForm');
@@ -154,39 +152,25 @@ form.addEventListener('submit', async function(event) {
   event.preventDefault();
   message.textContent = '';
 
-  if (!GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/')) {
-    message.textContent = 'Google Sheets connection has not been configured yet.';
-    message.className = 'message error';
-    return;
-  }
-
   button.disabled = true;
   button.textContent = 'Submitting...';
 
-  const payload = {
-    timestamp: new Date().toISOString(),
-    property: document.getElementById('property').value,
-    property_slug: document.getElementById('property_slug').value,
-    source: document.getElementById('source').value,
-    name: document.getElementById('name').value.trim(),
-    email: document.getElementById('email').value.trim(),
-    phone: document.getElementById('phone').value.trim(),
-    looking_to: document.getElementById('looking_to').value,
-    page_url: window.location.href
-  };
-
+  const value = id => document.getElementById(id).value.trim();
   try {
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await fetch(LEADS_URL, {
       method: 'POST',
-      mode: 'no-cors',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        form: value('source'), property: value('property'), name: value('name'), email: value('email'),
+        phone: value('phone'), interest: value('looking_to'), page: location.href, website: value('website')
+      })
     });
+    if (!(await response.json()).ok) throw new Error('not saved');
 
     sessionStorage.setItem('arg_350_grove_access', 'granted');
     gate.classList.add('hidden');
   } catch (error) {
-    message.textContent = 'We could not submit your information. Please try again.';
+    message.textContent = "We couldn't save your information. Please try again, or call 848-250-4189.";
     message.className = 'message error';
     button.disabled = false;
     button.textContent = 'Continue to Property';

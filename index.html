@@ -426,6 +426,9 @@
     transition: background 0.2s, transform 0.2s;
     align-self: flex-start;
   }
+  .form-submit:disabled { opacity: 0.6; }
+  .form-status { font-size: 15px; line-height: 1.6; color: var(--white); }
+  .form-status.error { color: #ffb4b4; }
   .form-submit:hover { background: var(--gold-light); transform: translateY(-2px); }
 
   /* FOOTER */
@@ -658,24 +661,24 @@
         </div>
       </div>
     </div>
-    <div class="contact-form">
+    <form class="contact-form" id="contactForm">
       <div class="form-row">
         <div class="form-group">
-          <label>First Name</label>
-          <input type="text" placeholder="James">
+          <label for="firstName">First Name</label>
+          <input id="firstName" type="text" placeholder="James" autocomplete="given-name" maxlength="90" required>
         </div>
         <div class="form-group">
-          <label>Last Name</label>
-          <input type="text" placeholder="Anderson">
+          <label for="lastName">Last Name</label>
+          <input id="lastName" type="text" placeholder="Anderson" autocomplete="family-name" maxlength="90" required>
         </div>
       </div>
       <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" placeholder="james@example.com">
+        <label for="contactEmail">Email Address</label>
+        <input id="contactEmail" type="email" placeholder="james@example.com" autocomplete="email" maxlength="200" required>
       </div>
       <div class="form-group">
-        <label>I'm Interested In</label>
-        <select>
+        <label for="interest">I'm Interested In</label>
+        <select id="interest">
           <option>Buying a Residential Property</option>
           <option>Selling a Residential Property</option>
           <option>Commercial Acquisition</option>
@@ -685,11 +688,13 @@
         </select>
       </div>
       <div class="form-group">
-        <label>Message</label>
-        <textarea placeholder="Tell us about what you're looking for..."></textarea>
+        <label for="contactMessage">Message</label>
+        <textarea id="contactMessage" maxlength="4000" required placeholder="Tell us about what you're looking for..."></textarea>
       </div>
-      <button class="form-submit" onclick="this.textContent='Message Sent ✓'; this.style.background='#3B6D11'; this.style.color='#f9f7f4'; setTimeout(()=>{this.textContent='Send Inquiry →'; this.style.background=''; this.style.color='';}, 3000)">Send Inquiry →</button>
-    </div>
+      <div hidden><label for="website">Leave this empty</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <button class="form-submit" type="submit">Send Inquiry →</button>
+      <p class="form-status" id="contactStatus" role="status"></p>
+    </form>
   </div>
 </section>
 
@@ -743,6 +748,38 @@
     });
   }, { threshold: 0.15 });
   document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Google Apps Script web app that saves leads, ending in /exec
+  const LEADS_URL = 'https://script.google.com/macros/s/AKfycbx8dkUNLseUGKqFYPkiuqvfCo9m1ZOJkAol3tBk2x5K4B07snUmK3PjDMoHhY0UTv5p/exec';
+  const contactForm = document.getElementById('contactForm');
+  contactForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const value = id => document.getElementById(id).value.trim();
+    const button = contactForm.querySelector('.form-submit');
+    const status = document.getElementById('contactStatus');
+    status.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    try {
+      const res = await fetch(LEADS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          form: 'Homepage contact', name: value('firstName') + ' ' + value('lastName'), email: value('contactEmail'),
+          interest: value('interest'), message: value('contactMessage'), page: location.href, website: value('website')
+        })
+      });
+      if (!(await res.json()).ok) throw new Error('not saved');
+      contactForm.reset();
+      status.className = 'form-status';
+      status.textContent = "Message sent. Thank you, we'll be in touch soon.";
+    } catch {
+      status.className = 'form-status error';
+      status.textContent = "We couldn't send your message. Please try again, or call (848) 250-4189.";
+    }
+    button.disabled = false;
+    button.textContent = 'Send Inquiry →';
+  });
 </script>
 </body>
 </html>
