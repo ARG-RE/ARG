@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Apply to rent with Acres Realty Group in Somerset, NJ.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Tenant Application | Acres Realty Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #0a0a0a; --white: #f9f7f4; --gold: #c9a96e; --gold-light: #e8d5b0;
+    --charcoal: #1c1c1c; --light: #aaa89e; --error: #ffb4b4;
+    --border: rgba(201,169,110,0.2); --field-border: rgba(201,169,110,0.45);
+    --serif: 'Cormorant Garamond', serif; --sans: 'DM Sans', sans-serif;
+  }
+  [hidden] { display: none !important; }
+  body { font-family: var(--sans); background: var(--black); color: var(--white); line-height: 1.7; }
+  a { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 24px 60px; border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: 0.05em; color: var(--white); text-decoration: none; }
+  .logo span { color: var(--gold); }
+  .nav-link { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--light); text-decoration: none; }
+  .nav-link:hover { color: var(--gold); }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    gap: 80px; max-width: 1240px; margin: 0 auto; padding: 80px 60px 100px; align-items: start;
+  }
+  h1 { font-family: var(--serif); font-size: clamp(44px, 5vw, 64px); font-weight: 300; line-height: 1.05; }
+  h1 em { color: var(--gold); }
+  .intro p { font-size: 15px; color: var(--light); margin-top: 24px; }
+  .intro .fee { font-family: var(--serif); font-size: 24px; color: var(--white); line-height: 1.35; }
+
+  fieldset { border: 0; min-width: 0; padding-bottom: 44px; margin-bottom: 40px; border-bottom: 1px solid var(--border); }
+  legend, h2 { font-family: var(--serif); font-size: 32px; font-weight: 400; line-height: 1.2; padding-bottom: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .group { margin-bottom: 20px; }
+  label { display: block; font-size: 13px; color: var(--light); margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 14px 16px; background: rgba(249,247,244,0.04); color: var(--white);
+    border: 1px solid var(--field-border); border-radius: 0; font-family: var(--sans); font-size: 16px; color-scheme: dark;
+  }
+  input::placeholder { color: #85837b; }
+  input:focus { border-color: var(--gold); }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .err { font-size: 13px; color: var(--error); margin-top: 6px; }
+  .ssn-wrap { position: relative; }
+  .ssn-wrap input { padding-right: 76px; }
+  .masked { -webkit-text-security: disc; }
+  .ssn-toggle { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 14px; background: none; border: 0; color: var(--gold); font: 500 13px var(--sans); cursor: pointer; }
+
+  .disclosure { background: var(--charcoal); border: 1px solid var(--border); padding: 28px; font-size: 14px; }
+  .disclosure p + p { margin-top: 14px; }
+  .check { display: grid; grid-template-columns: 20px 1fr; gap: 14px; margin: 24px 0; font-size: 15px; color: var(--white); cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--gold); }
+
+  .btn {
+    display: inline-block; background: var(--gold); color: var(--black); border: 0; padding: 18px 40px;
+    font: 500 12px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--gold-light); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .notice { border: 1px solid var(--gold); padding: 18px 22px; margin-bottom: 36px; font-size: 15px; }
+  .pay { border-top: 1px solid var(--border); margin: 24px 0; }
+  .pay div { display: grid; grid-template-columns: 80px 1fr auto; gap: 16px; align-items: center; min-height: 56px; border-bottom: 1px solid var(--border); }
+  .pay dt { font-size: 13px; color: var(--light); }
+  .pay dd { font-size: 17px; overflow-wrap: anywhere; }
+  .pay button { padding: 12px 0 12px 12px; background: none; border: 0; color: var(--gold); font: 500 13px var(--sans); cursor: pointer; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #status { margin-top: 18px; font-size: 15px; color: var(--error); }
+  .panel { background: var(--charcoal); border: 1px solid var(--border); padding: 44px; }
+  .panel p { color: var(--light); margin-bottom: 24px; }
+  .panel strong { color: var(--white); }
+
+  footer { padding: 40px 60px; border-top: 1px solid var(--border); font-size: 13px; color: var(--light); }
+
+  @media (max-width: 860px) {
+    nav { padding: 20px; }
+    .logo { font-size: 18px; }
+    .layout { grid-template-columns: 1fr; gap: 48px; padding: 48px 20px 72px; }
+    footer { padding: 32px 20px; }
+    .panel { padding: 28px 22px; }
+    .pay div { grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; }
+    .pay dt { grid-column: 1; }
+    .pay dd { grid-column: 1; }
+    .pay button { grid-column: 2; grid-row: 1 / 3; }
+  }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } .btn { width: 100%; text-align: center; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="../">ACRES <span>REALTY</span> GROUP</a>
+  <a class="nav-link" href="../#contact">Contact</a>
+</nav>
+
+<main class="layout">
+  <div class="intro">
+    <h1>Tenant <em>Application</em></h1>
+    <p class="fee">The application fee is $50 total, paid with Zelle after you submit this form.</p>
+    <p>Have your Social Security number and your employer's contact details ready.</p>
+    <p>Questions? Call <a href="tel:+18482504189">(848) 250-4189</a> or email <a href="mailto:admin@acresrealtors.com">admin@acresrealtors.com</a>. Please don't email your Social Security number.</p>
+  </div>
+
+  <div>
+    <div class="notice" id="notOpen">
+      Online applications aren't open yet. Please don't enter personal information here. Call <a href="tel:+18482504189">(848) 250-4189</a> to apply.
+    </div>
+
+    <form id="application" novalidate autocomplete="on">
+      <fieldset>
+        <legend>About you</legend>
+        <div class="group"><label for="property">Property you're applying for</label><input id="property" name="property" maxlength="200" required placeholder="Street address and unit"></div>
+        <div class="row">
+          <div class="group"><label for="firstName">First name</label><input id="firstName" name="firstName" maxlength="100" autocomplete="given-name" required></div>
+          <div class="group"><label for="lastName">Last name</label><input id="lastName" name="lastName" maxlength="100" autocomplete="family-name" required></div>
+        </div>
+        <div class="group"><label for="address">Current address</label><input id="address" name="address" maxlength="300" autocomplete="street-address" required placeholder="Street, city, state, ZIP"></div>
+        <div class="row">
+          <div class="group"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" required placeholder="(732) 555-0100"></div>
+          <div class="group"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
+        </div>
+        <div class="row">
+          <div class="group"><label for="dob">Date of birth</label><input id="dob" name="dob" type="date" autocomplete="bday" required></div>
+          <div class="group">
+            <label for="ssn">Social Security number</label>
+            <div class="ssn-wrap">
+              <input id="ssn" name="ssn" class="masked" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="11" required placeholder="XXX-XX-XXXX">
+              <button type="button" class="ssn-toggle" id="ssnToggle" aria-label="Show Social Security number">Show</button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Employment and income</legend>
+        <div class="group"><label for="employer">Current employer</label><input id="employer" name="employer" maxlength="200" autocomplete="organization" required></div>
+        <div class="group"><label for="employerAddress">Employer address</label><input id="employerAddress" name="employerAddress" maxlength="300" autocomplete="off" required placeholder="Street, city, state, ZIP"></div>
+        <div class="row">
+          <div class="group"><label for="supervisor">Manager or supervisor name</label><input id="supervisor" name="supervisor" maxlength="200" autocomplete="off" required></div>
+          <div class="group"><label for="hrPhone">HR phone number</label><input id="hrPhone" name="hrPhone" type="tel" maxlength="30" autocomplete="off" required></div>
+        </div>
+        <div class="group"><label for="salary">Yearly salary (before taxes)</label><input id="salary" name="salary" inputmode="numeric" maxlength="12" autocomplete="off" required placeholder="$65,000"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Disclosure and authorization</legend>
+        <!-- Have ARG's attorney or broker of record approve this wording before launch. If it changes, update DISCLOSURE_VERSION below. -->
+        <div class="disclosure" id="disclosure">
+          <p>I authorize Acres Realty Group (ARG), and the consumer reporting agencies it uses, to use the information in this application to run a background check and decide whether I qualify as a tenant. This may include obtaining my credit report and rental and eviction history, and contacting my employer to verify my job and income.</p>
+          <p><strong>Criminal history.</strong> This application does not ask about criminal history, and ARG will not ask about or check it before making a conditional offer. After a conditional offer, ARG's eligibility criteria may include a review of criminal history as New Jersey law allows. I may provide evidence of inaccuracies in my criminal record, or evidence of rehabilitation or other mitigating factors.</p>
+          <p><strong>Application fee.</strong> The fee is $50 total. Paying it does not guarantee approval.</p>
+        </div>
+        <label class="check" for="consent"><input type="checkbox" id="consent" name="consent" required><span>I have read this disclosure, I authorize ARG to run the background check it describes, and the information I've given is true.</span></label>
+        <div class="group"><label for="signature">Type your full name to sign</label><input id="signature" name="signature" maxlength="200" autocomplete="off" required></div>
+      </fieldset>
+
+      <button class="btn" id="submitBtn" type="submit" disabled>Submit application</button>
+      <div id="status" role="alert"></div>
+    </form>
+
+    <section class="panel" id="payment" tabindex="-1" hidden>
+      <h2>Application received</h2>
+      <p>One step left: pay the $50 application fee with Zelle. Open your bank's app, choose Zelle, and send the payment using these details. Keep this page open until you've paid.</p>
+      <dl class="pay">
+        <div><dt>Send to</dt><dd id="payTo">admin@acresrealtors.com</dd><button type="button" data-copy="payTo" aria-label="Copy Zelle email">Copy</button></div>
+        <div><dt>Name</dt><dd>Acres Realty Group</dd></div>
+        <div><dt>Amount</dt><dd>$50.00</dd></div>
+        <div><dt>Memo</dt><dd id="ref"></dd><button type="button" data-copy="ref" aria-label="Copy reference number for the memo">Copy</button></div>
+      </dl>
+      <p class="sr" id="copied" role="status"></p>
+      <p>Before you send, check that your bank shows the name Acres Realty Group. If it shows a different name, don't pay. Call us at <a href="tel:+18482504189">(848) 250-4189</a>.</p>
+      <p>Your fee is marked paid once it reaches our account. Can't use Zelle? Call us before sending anything.</p>
+    </section>
+  </div>
+</main>
+
+<footer>© 2026 Acres Realty Group · 220 Davidson Rd, Somerset, NJ 08873</footer>
+
+<script>
+/*
+  Both values are needed before the form will accept applications. See TENANT_FORM_SETUP.md.
+
+  PUBLIC_KEY   From the back-office tool. It can only lock applications, not open them, so it is safe to publish.
+  SUBMIT_URL   Google Apps Script web app address, ending in /exec. It only ever receives encrypted text.
+
+  The Zelle details applicants see are in the "payment" section above.
+
+  This file is public. Never put the private key file, its passphrase or any password in it.
+*/
+const PUBLIC_KEY = 'MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEArfvsx74n1PzAHB3GTG6X5w5HnOrQqV9UOkUjLb92Bg9heQ7Rg5uwVTq-Rygbj9VmMR8KV59wCUmGWfJcgncYqau60AJ7esAGaEr9KPgtnMjujmEMCn5vper_xwuwfjl7jjkTcOvgLPzjjlS_AbbCX7MW0G7LLPuTnMLtfExipBhUtYq4HbmbkpZSzCChzh0MbAq-Hpcq4qZJ-QBlDyHCw3fCwQQlMu5m4H393XZxBwL0DFzXHley-W6lYHNRMh1IQr9Fc0XMNkNQqGSpyQIlCXeZvxcH-w4itu7PGt9XrGL-ClTeBu84Cqy33dFaGsQF-8LmbcbAl01FDSUGNxEZnJx_2hLp8Sx-yxrBw1rzCRCbvmVjG8RbdsHhbYwB43FaIVw_irsQRxnNBpQmlMIeiK9XKS4j0qHkVGG1aB_Fkl1K_XuG4AOkr--Yr24OiXnHtGmGCxPk7E-vtJMpmBWklX77NQGR6t1b5F8_BPshDusf5dfR2q-3Xb3eJaIDGFi7AgMBAAE';
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbyerg5KF5eONV3Bs-wUwqVomQ5Y1z4nOeD-unJW1hMqDnqct01oC3Awl8FJhutWI5ZydA/exec';
+const DISCLOSURE_VERSION = '2026-12-25';
+
+// Encryption only works on the secure address
+if (location.protocol === 'http:' && /(^|\.)acresrealtors\.com$/.test(location.hostname)) location.replace('https://acresrealtors.com/apply/');
+
+const form = document.getElementById('application');
+const $ = id => document.getElementById(id);
+const digits = v => v.replace(/\D/g, '');
+
+/* ---- Encryption: a fresh AES-256-GCM key per application, wrapped with ARG's RSA public key ---- */
+const b64 = buf => { let t = ''; for (const b of new Uint8Array(buf)) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+
+async function encryptApplication(data, id) {
+  const spki = unb64(PUBLIC_KEY);
+  const pub = await crypto.subtle.importKey('spki', spki, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+  const kid = b64(await crypto.subtle.digest('SHA-256', spki)).slice(0, 12);
+  const header = `ARG1.${kid}.${id}`;
+  const aes = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(header) }, aes, new TextEncoder().encode(JSON.stringify(data)));
+  const wrapped = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, await crypto.subtle.exportKey('raw', aes));
+  return [header, b64(wrapped), b64(iv), b64(body)].join('.');
+}
+function newReference() {
+  const set = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 characters, no look-alikes
+  return [...crypto.getRandomValues(new Uint8Array(10))].map(b => set[b % 32]).join('');
+}
+
+/* ---- Open only when everything is configured ---- */
+const isOpen = /^[\w-]{400,}$/.test(PUBLIC_KEY)
+  && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SUBMIT_URL)
+  && !!(window.crypto && crypto.subtle);
+if (isOpen) { $('notOpen').hidden = true; $('submitBtn').disabled = false; }
+
+const today = new Date();
+$('dob').max = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+/* Reformat while keeping the caret after the same digit */
+function formatField(input, format) {
+  input.addEventListener('input', () => {
+    const before = digits(input.value.slice(0, input.selectionStart)).length;
+    input.value = format(digits(input.value));
+    let pos = 0, seen = 0;
+    while (seen < before && pos < input.value.length) if (/\d/.test(input.value[pos++])) seen++;
+    input.setSelectionRange(pos, pos);
+  });
+}
+formatField($('ssn'), d => [d.slice(0, 3), d.slice(3, 5), d.slice(5, 9)].filter(Boolean).join('-'));
+formatField($('salary'), d => d ? '$' + Number(d.slice(0, 9)).toLocaleString('en-US') : '');
+
+$('ssnToggle').addEventListener('click', () => {
+  const masked = $('ssn').classList.toggle('masked');
+  $('ssnToggle').textContent = masked ? 'Show' : 'Hide';
+  $('ssnToggle').setAttribute('aria-label', (masked ? 'Show' : 'Hide') + ' Social Security number');
+});
+
+const phoneOk = v => /^1?\d{10}$/.test(digits(v)) || 'Enter a 10-digit phone number.';
+const rules = {
+  phone: phoneOk, hrPhone: phoneOk,
+  email: v => /^\S+@\S+\.\S+$/.test(v) || 'Enter a valid email address.',
+  ssn: v => /^(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}$/.test(v) || 'Enter a valid number in the format XXX-XX-XXXX.',
+  dob: v => (v > '1900-01-01' && v <= $('dob').max) || 'Enter a valid date of birth.'
+};
+
+function check(input) {
+  let error = '';
+  if (input.type === 'checkbox') { if (!input.checked) error = 'Check this box to continue.'; }
+  else if (!input.value.trim()) error = 'This field is required.';
+  else if (rules[input.id]) { const r = rules[input.id](input.value.trim()); if (r !== true) error = r; }
+
+  let el = $(input.id + 'Err');
+  if (error && !el) {
+    el = document.createElement('div');
+    el.id = input.id + 'Err'; el.className = 'err';
+    (input.type === 'checkbox' ? input.closest('.check') : input.closest('.group')).append(el);
+    if (input.type === 'checkbox') el.style.gridColumn = '2';
+  }
+  if (el) el.textContent = error;
+  input.setAttribute('aria-invalid', String(!!error));
+  if (error) input.setAttribute('aria-describedby', el.id); else input.removeAttribute('aria-describedby');
+  return !error;
+}
+const inputs = [...form.querySelectorAll('input')];
+inputs.forEach(i => i.addEventListener('change', () => { if (i.hasAttribute('aria-invalid')) check(i); }));
+
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const source = $(b.dataset.copy);
+  try {
+    await navigator.clipboard.writeText(source.textContent);
+    b.textContent = 'Copied';
+    $('copied').textContent = 'Copied ' + source.textContent;
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  } catch { getSelection().selectAllChildren(source); } // copying blocked: select it so it can be copied by hand
+}));
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!isOpen || $('submitBtn').disabled) return;
+  $('status').textContent = '';
+  const bad = inputs.filter(i => !check(i));
+  if (bad.length) { bad[0].focus(); $('status').textContent = 'Please fix the highlighted fields.'; return; }
+
+  $('submitBtn').disabled = true;
+  $('submitBtn').textContent = 'Submitting…';
+  try {
+    const id = newReference();
+    const data = Object.fromEntries(inputs.map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value.trim()]));
+    data.signedAt = new Date().toISOString();
+    data.disclosureVersion = DISCLOSURE_VERSION;
+    data.disclosureText = $('disclosure').innerText;
+
+    // text/plain avoids a preflight request, which Apps Script cannot answer
+    const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: await encryptApplication(data, id) });
+    const reply = await res.json();
+    if (!reply.ok || reply.id !== id) throw new Error('not saved');
+
+    form.reset();
+    form.hidden = true;
+    $('ref').textContent = id;
+    $('payment').hidden = false;
+    $('payment').focus();
+  } catch {
+    $('status').textContent = "We couldn't confirm your application was received. Please try again or call (848) 250-4189.";
+    $('submitBtn').disabled = false;
+    $('submitBtn').textContent = 'Submit application';
+  }
+});
+</script>
+</body>
+</html>
