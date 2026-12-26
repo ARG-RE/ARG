@@ -58,6 +58,17 @@
   .masked { -webkit-text-security: disc; }
   .ssn-toggle { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 14px; background: none; border: 0; color: var(--gold); font: 500 13px var(--sans); cursor: pointer; }
 
+  .hint { font-size: 14px; color: var(--light); margin-bottom: 8px; }
+  .doc { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center; padding: 20px 0; border-top: 1px solid var(--border); }
+  .doc h3 { font-size: 16px; font-weight: 500; }
+  .doc p { font-size: 14px; color: var(--light); }
+  .doc button { background: none; border: 1px solid var(--field-border); color: var(--gold); padding: 0 18px; min-height: 44px; font: 500 13px var(--sans); cursor: pointer; }
+  .doc button:disabled { opacity: 0.6; }
+  .doc ul { grid-column: 1 / -1; list-style: none; }
+  .doc li { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; }
+  .doc li span { overflow-wrap: anywhere; }
+  .doc li button { border: 0; padding: 0 0 0 12px; }
+
   .disclosure { background: var(--charcoal); border: 1px solid var(--border); padding: 28px; font-size: 14px; }
   .disclosure p + p { margin-top: 14px; }
   .check { display: grid; grid-template-columns: 20px 1fr; gap: 14px; margin: 24px 0; font-size: 15px; color: var(--white); cursor: pointer; }
@@ -78,6 +89,7 @@
   .pay button { padding: 12px 0 12px 12px; background: none; border: 0; color: var(--gold); font: 500 13px var(--sans); cursor: pointer; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #status { margin-top: 18px; font-size: 15px; color: var(--error); }
+  #status.note { color: var(--white); }
   .panel { background: var(--charcoal); border: 1px solid var(--border); padding: 44px; }
   .panel p { color: var(--light); margin-bottom: 24px; }
   .panel strong { color: var(--white); }
@@ -109,7 +121,7 @@
   <div class="intro">
     <h1>Tenant <em>Application</em></h1>
     <p class="fee">The application fee is $50 total, paid with Zelle after you submit this form.</p>
-    <p>Have your Social Security number and your employer's contact details ready.</p>
+    <p>Have your Social Security number and your employer's contact details ready. You can also upload a photo ID, proof of income and a credit report.</p>
     <p>Questions? Call <a href="tel:+18482504189">(848) 250-4189</a> or email <a href="mailto:admin@acresrealtors.com">admin@acresrealtors.com</a>. Please don't email your Social Security number.</p>
   </div>
 
@@ -155,6 +167,15 @@
       </fieldset>
 
       <fieldset>
+        <legend>Documents</legend>
+        <p class="hint">Optional. Adding these now can speed up your application, and we may ask for any that are missing. PDF, JPG or PNG, up to 10 MB each. On a phone, you can take a photo. Your files are locked before they leave this device, and they become part of your application.</p>
+        <div class="doc" data-doc="id"><div><h3>Photo ID</h3><p>Driver's license, passport or other government ID. Include the front and back of a license.</p></div></div>
+        <div class="doc" data-doc="income"><div><h3>Income verification</h3><p>Recent pay stubs, an offer letter, a tax return, bank statements or a benefits letter.</p></div></div>
+        <div class="doc" data-doc="credit"><div><h3>Credit score or report</h3><p>A recent report, or a screenshot showing your score and the date.</p></div></div>
+        <p class="err" id="docsErr" role="alert"></p>
+      </fieldset>
+
+      <fieldset>
         <legend>Disclosure and authorization</legend>
         <!-- Have ARG's attorney or broker of record approve this wording before launch. If it changes, update DISCLOSURE_VERSION below. -->
         <div class="disclosure" id="disclosure">
@@ -172,6 +193,10 @@
 
     <section class="panel" id="payment" tabindex="-1" hidden>
       <h2>Application received</h2>
+      <div id="docsResult" role="status" hidden>
+        <p id="docsResultText"></p>
+        <p id="docsRetryWrap"><button class="btn" id="docsRetry" type="button" hidden>Try again</button></p>
+      </div>
       <p>One step left: pay the $50 application fee with Zelle. Open your bank's app, choose Zelle, and send the payment using these details. Keep this page open until you've paid.</p>
       <dl class="pay">
         <div><dt>Send to</dt><dd id="payTo">admin@acresrealtors.com</dd><button type="button" data-copy="payTo" aria-label="Copy Zelle email">Copy</button></div>
@@ -211,17 +236,17 @@ const $ = id => document.getElementById(id);
 const digits = v => v.replace(/\D/g, '');
 
 /* ---- Encryption: a fresh AES-256-GCM key per application, wrapped with ARG's RSA public key ---- */
-const b64 = buf => { let t = ''; for (const b of new Uint8Array(buf)) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64 = buf => { const u = new Uint8Array(buf); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
-async function encryptApplication(data, id) {
+async function encryptBytes(bytes, id, format) {
   const spki = unb64(PUBLIC_KEY);
   const pub = await crypto.subtle.importKey('spki', spki, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
   const kid = b64(await crypto.subtle.digest('SHA-256', spki)).slice(0, 12);
-  const header = `ARG1.${kid}.${id}`;
+  const header = `${format}.${kid}.${id}`;
   const aes = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(header) }, aes, new TextEncoder().encode(JSON.stringify(data)));
+  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(header) }, aes, bytes);
   const wrapped = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, await crypto.subtle.exportKey('raw', aes));
   return [header, b64(wrapped), b64(iv), b64(body)].join('.');
 }
@@ -284,7 +309,101 @@ function check(input) {
   if (error) input.setAttribute('aria-describedby', el.id); else input.removeAttribute('aria-describedby');
   return !error;
 }
-const inputs = [...form.querySelectorAll('input')];
+/* ---- Documents: checked and shrunk here, then locked together as one file ---- */
+const DOC_TYPES = { id: 'Photo ID', income: 'Income verification', credit: 'Credit score or report' };
+const MAX_FILE = 10 * 1024 * 1024, MAX_TOTAL = 15 * 1024 * 1024, MAX_COUNT = 12;
+const docs = []; // { kind, name, type, bytes }
+let docsBusy = 0;
+
+function sniff(u) { // trust the contents, not the file name
+  if (u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46) return 'application/pdf';
+  if (u[0] === 0xFF && u[1] === 0xD8 && u[2] === 0xFF) return 'image/jpeg';
+  if (u[0] === 0x89 && u[1] === 0x50 && u[2] === 0x4E && u[3] === 0x47) return 'image/png';
+  return '';
+}
+async function shrink(file) { // large photos become readable but much smaller JPEGs
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  return blob && blob.size < file.size ? new Uint8Array(await blob.arrayBuffer()) : null;
+}
+async function addDoc(kind, file) {
+  if (docs.length >= MAX_COUNT) return `You can add up to ${MAX_COUNT} files.`;
+  if (file.size > MAX_FILE) return `${file.name} is over 10 MB. Please add a smaller copy.`;
+  let bytes = new Uint8Array(await file.arrayBuffer()), type = sniff(bytes);
+  if (!type) return `${file.name} isn't a PDF, JPG or PNG.`;
+  if (type !== 'application/pdf' && file.size > 1500000) {
+    const small = await shrink(file).catch(() => null);
+    if (small) { bytes = small; type = 'image/jpeg'; }
+  }
+  if (docs.reduce((n, d) => n + d.bytes.length, bytes.length) > MAX_TOTAL) return `${file.name} doesn't fit. All files together can be up to 15 MB.`;
+  docs.push({ kind, name: file.name.slice(0, 150), type, bytes });
+  return '';
+}
+document.querySelectorAll('.doc').forEach(box => {
+  const kind = box.dataset.doc, list = document.createElement('ul'), pick = document.createElement('input'), add = document.createElement('button');
+  pick.type = 'file'; pick.multiple = true; pick.hidden = true; pick.accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
+  add.type = 'button'; add.textContent = 'Add file'; add.setAttribute('aria-label', 'Add file: ' + DOC_TYPES[kind]);
+  add.onclick = () => pick.click();
+  const draw = () => list.replaceChildren(...docs.filter(d => d.kind === kind).map(d => {
+    const li = document.createElement('li'), name = document.createElement('span'), rm = document.createElement('button');
+    name.textContent = d.name;
+    rm.type = 'button'; rm.textContent = 'Remove'; rm.setAttribute('aria-label', 'Remove ' + d.name);
+    rm.onclick = () => { docs.splice(docs.indexOf(d), 1); $('docsErr').textContent = ''; draw(); add.focus(); };
+    li.append(name, rm);
+    return li;
+  }));
+  pick.onchange = async () => {
+    const files = [...pick.files], errors = [];
+    pick.value = '';
+    docsBusy++; add.disabled = true; add.textContent = 'Adding…';
+    for (const f of files) { const err = await addDoc(kind, f).catch(() => `${f.name} couldn't be read.`); if (err) errors.push(err); draw(); }
+    docsBusy--; add.disabled = false; add.textContent = 'Add file';
+    $('docsErr').textContent = errors.join(' ');
+  };
+  box.append(add, pick, list);
+});
+
+function packDocs() { // 4-byte length, JSON list of files, then each file's bytes in order
+  const list = new TextEncoder().encode(JSON.stringify(docs.map(d => ({ kind: DOC_TYPES[d.kind], name: d.name, type: d.type, size: d.bytes.length }))));
+  const out = new Uint8Array(4 + list.length + docs.reduce((n, d) => n + d.bytes.length, 0));
+  new DataView(out.buffer).setUint32(0, list.length);
+  out.set(list, 4);
+  let at = 4 + list.length;
+  for (const d of docs) { out.set(d.bytes, at); at += d.bytes.length; }
+  return out;
+}
+async function post(text) {
+  // text/plain avoids a preflight request, which Apps Script cannot answer
+  const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: text });
+  return res.json();
+}
+let lockedDocs = '', docsId = '';
+async function sendDocs() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try { const reply = await post(lockedDocs); if (reply.ok && reply.id === docsId) { lockedDocs = ''; return true; } } catch { /* try again */ }
+  }
+  return false;
+}
+function showDocsResult(ok) {
+  $('docsResult').hidden = false;
+  $('docsResultText').textContent = ok ? 'Your documents were received.' : "Your application was received, but your documents didn't upload. Try again before closing this page, or call (848) 250-4189.";
+  $('docsRetry').hidden = ok;
+}
+$('docsRetry').addEventListener('click', async () => {
+  $('docsRetry').disabled = true; $('docsRetry').textContent = 'Uploading…';
+  showDocsResult(await sendDocs());
+  $('docsRetry').disabled = false; $('docsRetry').textContent = 'Try again';
+});
+addEventListener('beforeunload', e => { if (lockedDocs) e.preventDefault(); });
+
+const inputs = [...form.querySelectorAll('input:not([type=file])')];
 inputs.forEach(i => i.addEventListener('change', () => { if (i.hasAttribute('aria-invalid')) check(i); }));
 
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
@@ -301,7 +420,9 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   if (!isOpen || $('submitBtn').disabled) return;
   $('status').textContent = '';
+  $('status').className = '';
   const bad = inputs.filter(i => !check(i));
+  if (docsBusy) { $('status').textContent = 'Your files are still being added. Please try again in a moment.'; return; }
   if (bad.length) { bad[0].focus(); $('status').textContent = 'Please fix the highlighted fields.'; return; }
 
   $('submitBtn').disabled = true;
@@ -312,11 +433,20 @@ form.addEventListener('submit', async e => {
     data.signedAt = new Date().toISOString();
     data.disclosureVersion = DISCLOSURE_VERSION;
     data.disclosureText = $('disclosure').innerText;
+    data.documents = docs.map(d => `${DOC_TYPES[d.kind]}: ${d.name}`).join('\n') || 'None';
 
-    // text/plain avoids a preflight request, which Apps Script cannot answer
-    const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: await encryptApplication(data, id) });
-    const reply = await res.json();
+    const locked = await encryptBytes(new TextEncoder().encode(JSON.stringify(data)), id, 'ARG1');
+    if (docs.length) { lockedDocs = await encryptBytes(packDocs(), id, 'ARG1D'); docsId = id; }
+    const reply = await post(locked);
     if (!reply.ok || reply.id !== id) throw new Error('not saved');
+
+    if (docs.length) {
+      $('submitBtn').textContent = 'Uploading documents…';
+      $('status').className = 'note';
+      $('status').textContent = 'Your application is saved. Keep this page open while your documents upload.';
+      showDocsResult(await sendDocs());
+      docs.length = 0;
+    }
 
     form.reset();
     form.hidden = true;
@@ -324,6 +454,7 @@ form.addEventListener('submit', async e => {
     $('payment').hidden = false;
     $('payment').focus();
   } catch {
+    lockedDocs = '';
     $('status').textContent = "We couldn't confirm your application was received. Please try again or call (848) 250-4189.";
     $('submitBtn').disabled = false;
     $('submitBtn').textContent = 'Submit application';
