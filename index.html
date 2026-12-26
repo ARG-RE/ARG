@@ -466,6 +466,85 @@
   .gold-rule {
     width: 60px; height: 1px; background: var(--gold); margin: 24px 0;
   }
+
+  /* TABLETS AND PHONES */
+  .nav-toggle { display: none; }
+  @media (hover: none) {
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+  @media (max-width: 1000px) {
+    html { scroll-padding-top: 40px; }
+    label, .contact-item-label, .stat-label, .test-role, .footer-links a, .footer-copy { color: var(--light); }
+    nav { padding: 14px 32px; background: rgba(10,10,10,0.92); }
+    .nav-cta { display: none; }
+    .nav-toggle {
+      display: block; min-height: 44px; padding: 0 18px;
+      background: transparent; border: 1px solid var(--gold); color: var(--gold);
+      font-family: var(--sans); font-size: 12px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .nav-links {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      flex-direction: column; gap: 0; padding: 8px 32px 20px;
+      background: var(--black); border-bottom: 1px solid var(--border);
+      max-height: calc(100vh - 73px); overflow-y: auto;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { display: block; padding: 16px 0; font-size: 14px; color: var(--white); }
+    .nav-links li + li { border-top: 1px solid var(--border); }
+
+    .hero { padding: 120px 32px 64px; }
+    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 32px; }
+    .hero-sub { max-width: 520px; font-size: 15px; }
+    .scroll-hint { display: none; }
+
+    .stats { padding: 40px 32px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .stat-item { padding: 32px 16px; }
+    .stat-item:nth-child(2) { border-right: none; }
+    .stat-item:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+
+    .listings, .testimonials, .contact { padding: 80px 32px; }
+    .listings-grid { grid-template-columns: 1fr 1fr; }
+    .listing-card:first-child { grid-row: auto; aspect-ratio: 3/4; }
+    .test-grid { grid-template-columns: 1fr; }
+    .about-content { padding: 64px 32px; }
+    .contact-inner { gap: 48px; }
+    footer { flex-direction: column; gap: 24px; padding: 40px 32px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
+  }
+  @media (max-width: 700px) {
+    nav { padding: 12px 20px; }
+    .logo { font-size: 19px; }
+    .nav-links { padding: 8px 20px 20px; }
+    .hero { padding: 110px 20px 48px; }
+    .hero-eyebrow { letter-spacing: 0.15em; }
+    .hero-eyebrow::before { width: 24px; flex-shrink: 0; }
+    .hero-actions { flex-direction: column; align-items: stretch; width: 100%; gap: 12px; }
+    .hero-actions a { text-align: center; }
+
+    .stats { padding: 24px 20px; }
+    .stat-item { padding: 28px 8px; }
+    .stat-number { font-size: 48px; }
+    .stat-label { letter-spacing: 0.1em; }
+
+    .listings, .testimonials, .contact { padding: 72px 20px; }
+    .section-header { flex-direction: column; align-items: flex-start; gap: 20px; margin-bottom: 32px; }
+    .listings-grid { grid-template-columns: 1fr; }
+    .listing-card, .listing-card:first-child { aspect-ratio: 4/5; }
+    .listing-details { flex-wrap: wrap; gap: 4px 16px; }
+    .about-strip { grid-template-columns: 1fr; }
+    .about-img { min-height: 260px; }
+    .about-content { padding: 56px 20px; }
+    .test-card { padding: 36px 24px; }
+    .contact-inner { grid-template-columns: 1fr; }
+    input, select, textarea { font-size: 16px; } /* smaller text makes iPhones zoom in */
+    .form-submit { align-self: stretch; }
+  }
+  @media (max-width: 420px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -476,7 +555,8 @@
 <!-- NAV -->
 <nav>
   <div class="logo">ACRES <span>REALTY</span> GROUP</div>
-  <ul class="nav-links">
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+  <ul class="nav-links" id="navLinks">
     <li><a href="#listings">Properties</a></li>
     <li><a href="#about">About</a></li>
     <li><a href="#testimonials">Reviews</a></li>
@@ -748,6 +828,19 @@
     });
   }, { threshold: 0.15 });
   document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  const navToggle = document.querySelector('.nav-toggle');
+  const navLinks = document.getElementById('navLinks');
+  function setMenu(open) {
+    navLinks.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', open);
+    navToggle.textContent = open ? 'Close' : 'Menu';
+  }
+  navToggle.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+  navLinks.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && navLinks.classList.contains('open')) { setMenu(false); navToggle.focus(); }
+  });
 
   // Google Apps Script web app that saves leads, ending in /exec
   const LEADS_URL = 'https://script.google.com/macros/s/AKfycbx8dkUNLseUGKqFYPkiuqvfCo9m1ZOJkAol3tBk2x5K4B07snUmK3PjDMoHhY0UTv5p/exec';
