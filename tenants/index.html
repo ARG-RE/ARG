@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="description" content="Report a problem with your Acres Realty Group rental and open a ticket.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Tenant Portal | Acres Realty Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #0a0a0a; --white: #f9f7f4; --gold: #c9a96e; --gold-light: #e8d5b0;
+    --charcoal: #1c1c1c; --light: #aaa89e; --error: #ffb4b4;
+    --border: rgba(201,169,110,0.2); --field-border: rgba(201,169,110,0.45);
+    --serif: 'Cormorant Garamond', serif; --sans: 'DM Sans', sans-serif;
+  }
+  [hidden] { display: none !important; }
+  body { font-family: var(--sans); background: var(--black); color: var(--white); line-height: 1.7; }
+  a { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 24px 60px; border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: 0.05em; color: var(--white); text-decoration: none; }
+  .logo span { color: var(--gold); }
+  .nav-link { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--light); text-decoration: none; }
+  .nav-link:hover { color: var(--gold); }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    gap: 80px; max-width: 1240px; margin: 0 auto; padding: 80px 60px 100px; align-items: start;
+  }
+  h1 { font-family: var(--serif); font-size: clamp(44px, 5vw, 64px); font-weight: 300; line-height: 1.05; }
+  h1 em { color: var(--gold); }
+  .intro p { font-size: 15px; color: var(--light); margin-top: 24px; }
+  .intro .lead { font-family: var(--serif); font-size: 24px; color: var(--white); line-height: 1.35; }
+  .notice { border: 1px solid var(--gold); padding: 18px 22px; margin-bottom: 40px; font-size: 15px; }
+
+  fieldset { border: 0; min-width: 0; padding-bottom: 32px; margin-bottom: 40px; border-bottom: 1px solid var(--border); }
+  legend, h2 { font-family: var(--serif); font-size: 32px; font-weight: 400; line-height: 1.2; padding-bottom: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .group { margin-bottom: 20px; }
+  label { display: block; font-size: 13px; color: var(--light); margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 14px 16px; background-color: #141413; color: var(--white);
+    border: 1px solid var(--field-border); border-radius: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; color-scheme: dark;
+  }
+  select { min-height: 54px; }
+  textarea { min-height: 150px; resize: vertical; display: block; }
+  ::placeholder { color: #85837b; opacity: 1; }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  [aria-invalid="true"] { border-color: var(--error); }
+  .err { font-size: 13px; color: var(--error); margin-top: 6px; }
+  .hint { font-size: 14px; color: var(--light); }
+  .trap { position: absolute; left: -9999px; }
+
+  .photos { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; margin: 16px 0 0; }
+  .photos li { width: 104px; }
+  .photos img { display: block; width: 104px; height: 104px; object-fit: cover; border: 1px solid var(--border); }
+  .photos button { width: 100%; min-height: 44px; background: none; border: 0; color: var(--gold); font: 500 13px var(--sans); cursor: pointer; }
+  .add { margin-top: 16px; background: none; border: 1px solid var(--field-border); color: var(--gold); padding: 0 22px; min-height: 44px; font: 500 13px var(--sans); cursor: pointer; }
+  .add:disabled { opacity: 0.6; }
+
+  .btn {
+    display: inline-block; background: var(--gold); color: var(--black); border: 0; padding: 18px 40px;
+    font: 500 12px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+  }
+  .btn:hover { background: var(--gold-light); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  #status { margin-top: 18px; font-size: 15px; color: var(--error); }
+  .panel { background: var(--charcoal); border: 1px solid var(--border); padding: 44px; }
+  .panel p { color: var(--light); margin-bottom: 24px; }
+  .panel .ticket { font-size: 28px; font-weight: 500; letter-spacing: 0.06em; color: var(--white); }
+  .panel .warn { color: var(--white); border: 1px solid var(--gold); padding: 16px 20px; }
+
+  footer { padding: 40px 60px; border-top: 1px solid var(--border); font-size: 13px; color: var(--light); }
+
+  @media (max-width: 860px) {
+    nav { padding: 20px; }
+    .logo { font-size: 18px; }
+    .layout { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px 72px; }
+    footer { padding: 32px 20px; }
+    .panel { padding: 28px 22px; }
+  }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } .btn { width: 100%; text-align: center; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="../">ACRES <span>REALTY</span> GROUP</a>
+  <a class="nav-link" href="../#contact">Contact</a>
+</nav>
+
+<main class="layout">
+  <div class="intro">
+    <h1>Tenant <em>Portal</em></h1>
+    <p class="lead">Something not working at your rental? Open a ticket and it goes straight to our office.</p>
+    <p>You'll get a ticket number when you send it. No account or password needed.</p>
+    <p>Prefer to talk? Call <a href="tel:+18482504189">(848) 250-4189</a> or email <a href="mailto:admin@acresrealtors.com">admin@acresrealtors.com</a>.</p>
+  </div>
+
+  <div>
+    <div class="notice" id="emergency">
+      Fire, a gas smell or anyone in danger: get out and call <a href="tel:911">911</a> first. For no heat, a major leak or another urgent problem, call us at <a href="tel:+18482504189">(848) 250-4189</a> as well as opening a ticket.
+    </div>
+
+    <form id="ticket" novalidate autocomplete="on">
+      <fieldset>
+        <legend>The problem</legend>
+        <div class="row">
+          <div class="group">
+            <label for="category">What is it about?</label>
+            <select id="category" name="category" required>
+              <option value="">Choose one</option>
+              <option>Plumbing or water leak</option>
+              <option>Heating or cooling</option>
+              <option>Electrical</option>
+              <option>Appliance</option>
+              <option>Doors, windows or locks</option>
+              <option>Pests</option>
+              <option>Building or common area</option>
+              <option>Noise or neighbor</option>
+              <option>Rent or lease question</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="group">
+            <label for="urgency">How urgent is it?</label>
+            <select id="urgency" name="urgency" required>
+              <option value="">Choose one</option>
+              <option value="Urgent">Urgent: unsafe or causing damage now</option>
+              <option value="Soon">Soon: I can manage for a few days</option>
+              <option value="Not urgent">Not urgent</option>
+            </select>
+          </div>
+        </div>
+        <div class="group">
+          <label for="details">What's happening?</label>
+          <textarea id="details" name="details" maxlength="4000" required placeholder="Which room, what you noticed and when it started"></textarea>
+        </div>
+        <div class="group">
+          <p class="hint">Photos are optional. You can add up to 5.</p>
+          <input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <button type="button" class="add" id="photoAdd">Add photos</button>
+          <ul class="photos" id="photoList"></ul>
+          <p class="err" id="photoErr" role="alert"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your details</legend>
+        <div class="group"><label for="property">Your address and unit</label><input id="property" name="property" maxlength="200" autocomplete="street-address" required></div>
+        <div class="group"><label for="name">Full name</label><input id="name" name="name" maxlength="200" autocomplete="name" required></div>
+        <div class="row">
+          <div class="group"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" required placeholder="(732) 555-0100"></div>
+          <div class="group"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
+        </div>
+        <div class="group">
+          <label for="entry">If we need to come in and you're not home</label>
+          <select id="entry" name="entry" required>
+            <option value="">Choose one</option>
+            <option>Contact me first to set a time</option>
+            <option>You may enter without me there</option>
+            <option>Doesn't apply</option>
+          </select>
+        </div>
+        <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      </fieldset>
+
+      <button class="btn" id="submitBtn" type="submit">Open ticket</button>
+      <div id="status" role="alert"></div>
+    </form>
+
+    <section class="panel" id="done" tabindex="-1" hidden>
+      <h2>Ticket opened</h2>
+      <p>Your ticket number is</p>
+      <p class="ticket" id="ticketId"></p>
+      <p class="warn" id="callToo" hidden><span id="callText"></span> <a href="tel:+18482504189">Call (848)&nbsp;250&#8209;4189</a></p>
+      <p>We'll contact you by phone or email. To add something, email <a id="addMore" href="mailto:admin@acresrealtors.com">admin@acresrealtors.com</a> with your ticket number in the subject.</p>
+      <button class="btn" id="another" type="button">Open another ticket</button>
+    </section>
+  </div>
+</main>
+
+<footer>© 2026 Acres Realty Group · 220 Davidson Ave, Somerset, NJ 08873</footer>
+
+<script>
+// "ARG website leads" Google script. It emails each ticket to the office and saves a row in the leads sheet.
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbx8dkUNLseUGKqFYPkiuqvfCo9m1ZOJkAol3tBk2x5K4B07snUmK3PjDMoHhY0UTv5p/exec';
+
+if (location.protocol === 'http:' && /(^|\.)acresrealtors\.com$/.test(location.hostname)) location.replace('https://acresrealtors.com/tenants/');
+
+const $ = id => document.getElementById(id);
+const form = $('ticket');
+const fields = [...form.querySelectorAll('input:not([type=file]):not(#website), select, textarea')];
+const MAX_PHOTOS = 5;
+let photos = []; // { data: base64 JPEG, url: preview }
+let photosBusy = false;
+let ticketId = ''; // kept for a retry of the same ticket, so it can't be saved twice
+
+const rules = {
+  phone: v => /^1?\d{10}$/.test(v.replace(/\D/g, '')) || 'Enter a 10-digit phone number.',
+  email: v => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v) || 'Enter a valid email address.'
+};
+function check(field) {
+  const value = field.value.trim();
+  let error = value ? '' : (field.tagName === 'SELECT' ? 'Choose one.' : 'This field is required.');
+  if (value && rules[field.id]) { const r = rules[field.id](value); if (r !== true) error = r; }
+  let el = $(field.id + 'Err');
+  if (error && !el) {
+    el = document.createElement('div');
+    el.id = field.id + 'Err'; el.className = 'err';
+    field.closest('.group').append(el);
+  }
+  if (el) el.textContent = error;
+  field.setAttribute('aria-invalid', String(!!error));
+  if (error) field.setAttribute('aria-describedby', el.id); else field.removeAttribute('aria-describedby');
+  return !error;
+}
+fields.forEach(f => f.addEventListener('change', () => { if (f.hasAttribute('aria-invalid')) check(f); }));
+form.addEventListener('input', () => { ticketId = ''; });
+
+/* ---- Photos: redrawn as smaller JPEGs, which also removes the location a phone stores in them ---- */
+async function readPhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * scale)); c.height = Math.max(1, Math.round(bmp.height * scale));
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+  return { data: c.toDataURL('image/jpeg', 0.8).split(',')[1], url: URL.createObjectURL(blob) };
+}
+function drawPhotos() {
+  $('photoList').replaceChildren(...photos.map((p, i) => {
+    const li = document.createElement('li'), img = document.createElement('img'), rm = document.createElement('button');
+    img.src = p.url; img.alt = 'Photo ' + (i + 1);
+    rm.type = 'button'; rm.textContent = 'Remove'; rm.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+    rm.onclick = () => { URL.revokeObjectURL(p.url); photos.splice(photos.indexOf(p), 1); ticketId = ''; $('photoErr').textContent = ''; drawPhotos(); $('photoAdd').focus(); };
+    li.append(img, rm);
+    return li;
+  }));
+  $('photoAdd').hidden = photos.length >= MAX_PHOTOS;
+}
+$('photoAdd').onclick = () => $('photoPick').click();
+$('photoPick').onchange = async () => {
+  const files = [...$('photoPick').files], errors = [];
+  $('photoPick').value = '';
+  ticketId = '';
+  photosBusy = true; $('photoAdd').disabled = true; $('photoAdd').textContent = 'Adding…';
+  for (const f of files) {
+    if (photos.length >= MAX_PHOTOS) { errors.push(`You can add up to ${MAX_PHOTOS} photos.`); break; }
+    try { photos.push(await readPhoto(f)); } catch { errors.push(`${f.name} couldn't be read. Try a JPG or PNG.`); }
+    drawPhotos();
+  }
+  photosBusy = false; $('photoAdd').disabled = false; $('photoAdd').textContent = 'Add photos';
+  $('photoErr').textContent = errors.join(' ');
+};
+
+function newTicketId() {
+  const set = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 characters, no look-alikes
+  return 'T-' + [...crypto.getRandomValues(new Uint8Array(7))].map(b => set[b % 32]).join('');
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('submitBtn').disabled) return;
+  $('status').textContent = '';
+  const bad = fields.filter(f => !check(f));
+  if (bad.length) { bad[0].focus(); $('status').textContent = 'Please fix the highlighted fields.'; return; }
+  if (photosBusy) { $('status').textContent = 'Your photos are still being added. Please try again in a moment.'; return; }
+
+  $('submitBtn').disabled = true;
+  $('submitBtn').textContent = 'Sending…';
+  try {
+    ticketId = ticketId || newTicketId();
+    const id = ticketId, urgent = $('urgency').value === 'Urgent';
+    const data = { form: 'ticket', id }; // the script expects these two first
+    fields.forEach(f => { data[f.name] = f.value.trim(); });
+    data.website = $('website').value;
+    data.photos = photos.map(p => p.data);
+    // text/plain avoids a preflight request, which Apps Script cannot answer
+    const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+    const reply = await res.json();
+    if (!reply.ok || reply.id !== id) throw new Error('not saved');
+
+    $('ticketId').textContent = id;
+    $('addMore').href = 'mailto:admin@acresrealtors.com?subject=' + encodeURIComponent('Ticket ' + id);
+    $('callToo').hidden = reply.emailed && !urgent;
+    $('callText').textContent = reply.emailed ? 'You marked this urgent, so please call us now too.'
+      : 'Your ticket is saved, but the notice to our office was delayed. Please call so we see it.';
+    for (const name of ['category', 'urgency', 'details', 'entry']) $(name).value = ''; // contact details stay for another ticket
+    photos.forEach(p => URL.revokeObjectURL(p.url));
+    photos = []; drawPhotos(); $('photoErr').textContent = '';
+    ticketId = '';
+    form.hidden = true; $('emergency').hidden = true;
+    $('done').hidden = false;
+    $('done').focus();
+  } catch {
+    $('status').textContent = "We couldn't confirm your ticket was received. Please try again or call (848) 250-4189.";
+  }
+  $('submitBtn').disabled = false;
+  $('submitBtn').textContent = 'Open ticket';
+});
+$('another').addEventListener('click', () => {
+  $('done').hidden = true; form.hidden = false; $('emergency').hidden = false;
+  $('category').focus();
+});
+</script>
+</body>
+</html>
